@@ -1,0 +1,53 @@
+<div class="favorites-page">
+  <!-- Header Section -->
+  <div class="favorites-header">
+    <div class="container">
+      <h1 class="favorites-title">Your Favorite Recipes</h1>
+      <p class="favorites-subtitle">All your saved meals in one place. Explore, cook, and enjoy!</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="favorites-loading">
+      <div class="spinner-border"></div>
+      <div class="loading-text">Loading your favorites...</div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && favoriteMeals.length === 0" class="favorites-empty">
+      <div class="empty-icon">❤️</div>
+      <h3>No favorites yet!</h3>
+      <p>Start exploring delicious meals and save your favorites to create your personal cookbook.</p>
+      <a routerLink="/meals" class="btn btn-primary button-lg">Explore Meals</a>
+    </div>
+
+    <!-- Favorites Grid -->
+    <div *ngIf="!isLoading && favoriteMeals.length > 0" class="row">
+      <div *ngFor="let meal of favoriteMeals" class="col-12">
+        <div class="meal-card">
+          <div class="meal-image">
+            <img [src]="meal.strMealThumb" [alt]="meal.strMeal" loading="lazy" decoding="async" />
+            <span class="favorite-badge">❤️</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">{{ meal.strMeal }}</h3>
+            <span class="meal-category">{{ meal.strCategory }}</span>
+            <div class="meal-actions">
+              <a class="btn btn-outline-success" [routerLink]="['/meal', meal.idMeal]">
+                View Details
+              </a>
+              <button
+                class="remove-favorite"
+                (click)="removeFavoriteInstant(meal.idMeal)"
+                title="Remove from favorites"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

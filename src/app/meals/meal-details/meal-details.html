@@ -1,0 +1,124 @@
+<div class="meal-details-page" *ngIf="meal">
+  <!-- Hero Section -->
+  <div class="meal-hero">
+    <div class="meal-hero-image">
+      <img [src]="meal.strMealThumb" [alt]="meal.strMeal" loading="eager" decoding="async" fetchpriority="high" />
+      <div class="hero-gradient"></div>
+    </div>
+    <div class="meal-hero-content container">
+      <div class="hero-badges">
+        <span class="category-badge">{{ meal.strCategory }}</span>
+        <span class="area-badge" *ngIf="meal.strArea">🌍 {{ meal.strArea }}</span>
+      </div>
+      <h1 class="meal-title">{{ meal.strMeal }}</h1>
+      
+      <!-- Cooking Time Info -->
+      <div class="cooking-time-info" *ngIf="cookingTime">
+        <div class="time-item">
+          <span class="time-icon">⏱️</span>
+          <div class="time-content">
+            <span class="time-label">Prep Time</span>
+            <span class="time-value">{{ formatTime(cookingTime.prep) }}</span>
+          </div>
+        </div>
+        <div class="time-separator">+</div>
+        <div class="time-item">
+          <span class="time-icon">🍳</span>
+          <div class="time-content">
+            <span class="time-label">Cook Time</span>
+            <span class="time-value">{{ formatTime(cookingTime.cook) }}</span>
+          </div>
+        </div>
+        <div class="time-separator">=</div>
+        <div class="time-item time-total">
+          <span class="time-icon">⏰</span>
+          <div class="time-content">
+            <span class="time-label">Total Time</span>
+            <span class="time-value total">{{ formatTime(cookingTime.total) }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button
+          class="btn btn-primary favorite-btn-hero"
+          [class.active]="isFavorite(meal)"
+          (click)="toggleFavorite(meal)"
+        >
+          <span *ngIf="!isFavorite(meal)">🤍 Save to Favorites</span>
+          <span *ngIf="isFavorite(meal)">❤️ Saved</span>
+        </button>
+        <a 
+          *ngIf="meal.strYoutube" 
+          [href]="meal.strYoutube" 
+          target="_blank" 
+          rel="noopener"
+          class="btn btn-outline youtube-btn"
+        >
+          📺 Watch Video
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container meal-content-wrapper">
+    <div class="content-grid">
+      <!-- Ingredients Section -->
+      <div class="ingredients-section card">
+        <div class="section-header">
+          <h2>
+            <span class="section-icon">📝</span>
+            Ingredients
+          </h2>
+          <span class="ingredients-count">{{ ingredients.length }} items</span>
+        </div>
+        <ul class="ingredients-list">
+          <li *ngFor="let ingredient of ingredients; let i = index" class="ingredient-item">
+            <span class="ingredient-number">{{ i + 1 }}</span>
+            <span class="ingredient-text">{{ ingredient }}</span>
+            <span class="ingredient-check">✓</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Instructions Section -->
+      <div class="instructions-section card">
+        <div class="section-header">
+          <h2>
+            <span class="section-icon">👨‍🍳</span>
+            Instructions
+          </h2>
+        </div>
+        <div class="instructions-content">
+          <p>{{ meal.strInstructions }}</p>
+        </div>
+
+        <!-- Tags Section -->
+        <div class="tags-section" *ngIf="meal.strTags">
+          <h3>Tags</h3>
+          <div class="tags-list">
+            <span *ngFor="let tag of meal.strTags?.split(',')" class="tag">
+              #{{ tag.trim() }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Info -->
+    <div class="additional-info" *ngIf="meal.strSource">
+      <div class="info-card">
+        <h3>🔗 Original Recipe Source</h3>
+        <a [href]="meal.strSource" target="_blank" rel="noopener" class="source-link">
+          View Original Recipe →
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-container" *ngIf="!meal">
+  <div class="spinner"></div>
+  <p>Loading recipe...</p>
+</div>

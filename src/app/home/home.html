@@ -1,0 +1,198 @@
+<div class="home-page">
+  <!-- Modern Hero Section -->
+  <section class="hero-section">
+    <div class="hero-background">
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="container hero-content">
+      <div class="hero-badge">
+        <span>🌟</span>
+        <span>Discover Amazing Recipes</span>
+      </div>
+      <h1 class="hero-title">
+        Your Gateway to
+        <span class="text-gradient">Culinary Excellence</span>
+      </h1>
+      <p class="hero-subtitle">
+        Explore thousands of delicious recipes from around the world. Filter by category, save your
+        favorites, and embark on a flavorful journey.
+      </p>
+      <div class="hero-actions">
+        <a routerLink="/meals" class="btn button-lg btn-primary">
+          <span>Explore Recipes</span>
+          <span>→</span>
+        </a>
+        <a routerLink="/favorites" class="btn button-lg btn-outline">
+          <span>My Favorites</span>
+          <span>❤️</span>
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-number">1000+</div>
+          <div class="stat-label">Recipes</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">50+</div>
+          <div class="stat-label">Categories</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">24/7</div>
+          <div class="stat-label">Available</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Meal of the Day Section -->
+  <section class="meal-of-day-section">
+    <div class="container">
+      <div class="section-header">
+        <div class="motd-title-wrapper">
+          <span class="motd-icon">⭐</span>
+          <h2 class="section-title">Meal of the Day</h2>
+          <span class="motd-badge">Daily Special</span>
+        </div>
+        <p class="section-subtitle">Discover today's handpicked culinary masterpiece</p>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="mealOfTheDayLoading" class="motd-loading">
+        <div class="skeleton-motd">
+          <div class="skeleton-motd-image"></div>
+          <div class="skeleton-motd-content">
+            <div class="skeleton-text skeleton-title"></div>
+            <div class="skeleton-text skeleton-subtitle"></div>
+            <div class="skeleton-text skeleton-description"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meal of the Day Card -->
+      <div *ngIf="!mealOfTheDayLoading && mealOfTheDay" class="motd-card">
+        <div class="motd-image-wrapper">
+          <img [src]="mealOfTheDay.strMealThumb" [alt]="mealOfTheDay.strMeal" class="motd-image" loading="eager" decoding="async" />
+          <div class="motd-overlay">
+            <span class="motd-label">Today's Special</span>
+          </div>
+          <button
+            class="motd-favorite-btn"
+            [class.active]="isFavorite(mealOfTheDay)"
+            (click)="toggleFavorite(mealOfTheDay)"
+          >
+            <span *ngIf="isFavorite(mealOfTheDay)">❤️</span>
+            <span *ngIf="!isFavorite(mealOfTheDay)">🤍</span>
+          </button>
+        </div>
+        <div class="motd-content">
+          <div class="motd-badges">
+            <span class="motd-category-badge">{{ mealOfTheDay.strCategory }}</span>
+            <span class="motd-area-badge" *ngIf="mealOfTheDay.strArea">🌍 {{ mealOfTheDay.strArea }}</span>
+          </div>
+          <h3 class="motd-meal-title">{{ mealOfTheDay.strMeal }}</h3>
+          <p class="motd-description" *ngIf="mealOfTheDay.strInstructions">
+            {{ mealOfTheDay.strInstructions.substring(0, 200) }}...
+          </p>
+          <div class="motd-actions">
+            <a [routerLink]="['/meal', mealOfTheDay.idMeal]" class="btn btn-primary button-lg">
+              <span>View Full Recipe</span>
+              <span>→</span>
+            </a>
+            <button class="btn btn-outline" (click)="refreshMealOfTheDay()">
+              <span>🎲</span>
+              <span>Try Another</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section">
+    <div class="container">
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🔍</div>
+          <h3>Smart Search</h3>
+          <p>Find recipes instantly by name, ingredient, or category</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">❤️</div>
+          <h3>Save Favorites</h3>
+          <p>Create your personal collection of beloved recipes</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <h3>Mobile Friendly</h3>
+          <p>Cook on any device with our responsive design</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌍</div>
+          <h3>Global Cuisine</h3>
+          <p>Discover dishes from cultures around the world</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Meals Section -->
+  <section class="featured-meals-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Featured Recipes</h2>
+        <p class="section-subtitle">
+          Handpicked delicious meals to inspire your next culinary adventure
+        </p>
+      </div>
+
+      <!-- Loading State -->
+      <div class="loading-grid" *ngIf="isLoading">
+        <div *ngFor="let i of [1, 2, 3, 4, 5, 6]" class="skeleton-card">
+          <div class="skeleton-image"></div>
+          <div class="skeleton-content">
+            <div class="skeleton-text skeleton-title"></div>
+            <div class="skeleton-text skeleton-subtitle"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="meals-grid" *ngIf="!isLoading && featuredMeals.length > 0">
+        <div
+          *ngFor="let meal of featuredMeals"
+          class="meal-card"
+          [routerLink]="['/meal', meal.idMeal]"
+        >
+          <div class="meal-image-wrapper">
+            <img [src]="meal.strMealThumb" [alt]="meal.strMeal" class="meal-image" loading="eager" decoding="async" />
+            <div class="meal-overlay">
+              <span class="view-recipe">View Recipe →</span>
+            </div>
+          </div>
+          <div class="meal-content">
+            <div class="meal-badges">
+              <span class="meal-category">{{ meal.strCategory }}</span>
+              <span class="meal-time">⏱️ 30-45 mins</span>
+            </div>
+            <h3 class="meal-title">{{ meal.strMeal }}</h3>
+            <button
+              class="favorite-btn"
+              [class.active]="isFavorite(meal)"
+              (click)="toggleFavorite(meal); $event.stopPropagation()"
+            >
+              <span *ngIf="isFavorite(meal)">❤️</span>
+              <span *ngIf="!isFavorite(meal)">🤍</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-section">
+        <a routerLink="/meals" class="btn button-lg btn-primary">
+          View All Recipes
+          <span>→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>

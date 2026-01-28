@@ -1,0 +1,144 @@
+<div class="meals-list-page">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="container">
+      <h1 class="page-title">Discover Delicious Meals</h1>
+      <p class="page-subtitle">Browse through our extensive collection of recipes from around the world</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Search & Filter Section -->
+    <div class="search-section">
+      <div class="search-wrapper">
+        <div class="search-input-group">
+          <span class="search-icon">🔍</span>
+          <input 
+            type="text" 
+            [(ngModel)]="searchQuery" 
+            placeholder="Search for meals..."
+            class="search-input"
+            (keyup.enter)="searchMeals()"
+          />
+        </div>
+        <button class="btn btn-primary" (click)="searchMeals()">
+          Search
+        </button>
+      </div>
+
+      <div class="filter-wrapper">
+        <label for="category" class="filter-label">
+          <span class="filter-icon">📁</span>
+          Category:
+        </label>
+        <select
+          id="category"
+          [(ngModel)]="selectedCategory"
+          (change)="selectCategory(selectedCategory)"
+          class="category-select"
+        >
+          <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+        </select>
+        
+        <label for="sort" class="filter-label">
+          <span class="filter-icon">🔄</span>
+          Sort:
+        </label>
+        <select
+          id="sort"
+          [(ngModel)]="sortOrder"
+          (change)="applySort()"
+          class="category-select"
+        >
+          <option value="name-asc">Name (A-Z)</option>
+          <option value="name-desc">Name (Z-A)</option>
+          <option value="newest">Newest First</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Empty States -->
+    <div *ngIf="!categories || categories.length === 0" class="empty-state">
+      <div class="empty-icon">📂</div>
+      <h3>No categories found</h3>
+      <p>We couldn't load the meal categories. Please try again later.</p>
+    </div>
+
+    <div *ngIf="categories && categories.length > 0 && pagedMeals && pagedMeals.length === 0 && !isLoading" class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <h3>No meals found</h3>
+      <p>Try adjusting your search or selecting a different category.</p>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-grid" *ngIf="isLoading">
+      <div *ngFor="let i of [1,2,3,4,5,6]" class="skeleton-card">
+        <div class="skeleton-image"></div>
+        <div class="skeleton-content">
+          <div class="skeleton-text skeleton-badge"></div>
+          <div class="skeleton-text skeleton-title"></div>
+          <div class="skeleton-text skeleton-button"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meals Grid -->
+    <div class="meals-grid" *ngIf="!isLoading && pagedMeals && pagedMeals.length > 0">
+      <div *ngFor="let meal of pagedMeals" class="meal-card">
+        <div class="meal-image-container">
+          <img [src]="meal.strMealThumb" [alt]="meal.strMeal" class="meal-image" loading="lazy" decoding="async" />
+          <div class="meal-overlay">
+            <button class="quick-view-btn" (click)="openMeal(meal.idMeal)">
+              Quick View →
+            </button>
+          </div>
+          <button
+            class="favorite-icon-btn"
+            [class.active]="isFavorite(meal)"
+            (click)="toggleFavorite(meal)"
+            [title]="isFavorite(meal) ? 'Remove from favorites' : 'Add to favorites'"
+          >
+            <span *ngIf="isFavorite(meal)">❤️</span>
+            <span *ngIf="!isFavorite(meal)">🤍</span>
+          </button>
+        </div>
+        <div class="meal-content">
+          <div class="meal-meta">
+            <span class="meal-category-badge">{{ meal.strCategory }}</span>
+            <span class="meal-time-badge">
+              <span class="time-icon">⏱️</span>
+              {{ getEstimatedTime(meal) }}
+            </span>
+          </div>
+          <h3 class="meal-name">{{ meal.strMeal }}</h3>
+          <button class="btn btn-outline" (click)="openMeal(meal.idMeal)">
+            View Recipe
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-wrapper" *ngIf="totalPages > 1">
+      <div class="pagination">
+        <button 
+          class="page-btn prev-btn" 
+          [disabled]="currentPage === 1" 
+          (click)="goToPage(currentPage - 1)"
+        >
+          ← Previous
+        </button>
+        <div class="page-numbers">
+          <span class="page-info">Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong></span>
+        </div>
+        <button
+          class="page-btn next-btn"
+          [disabled]="currentPage === totalPages"
+          (click)="goToPage(currentPage + 1)"
+        >
+          Next →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
